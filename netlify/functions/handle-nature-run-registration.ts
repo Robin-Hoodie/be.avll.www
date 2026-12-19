@@ -1,9 +1,11 @@
 import type { HandlerEvent } from "@netlify/functions";
-import { checkBodyField, parseError, ParseError } from "./utils/utils";
+import { parseError, ParseError } from "./utils/utils";
 import {
   addMollieIdToNatureRunRegistration,
   createNatureRunRegistration,
   createPayment,
+  getValidCouponCode,
+  setCouponCodeIsUsed,
   sendNatureRunRegistrationEmail,
 } from "./utils/nature-run";
 import type { NatureRunRegistrationRaw } from "./types";
@@ -28,10 +30,43 @@ export async function handler(event: HandlerEvent) {
     };
   }
   try {
-    const natureRunRegistrationRaw = parseRequestBody(event.body);
-    const natureRunRegistration = await createNatureRunRegistration(
-      natureRunRegistrationRaw
+    const { couponCode, ...natureRunRegistrationRaw } = parseRequestBody(
+      event.body
     );
+    // Validate before creating the registration, so an invalid code doesn't leave a registration behind
+    const validCouponCode = await getValidCouponCode(
+      couponCode,
+      natureRunRegistrationRaw.natureRun
+    );
+    // Claim the code before creating the registration, so a free registration never exists while its code is still usable
+    if (validCouponCode) {
+      await setCouponCodeIsUsed(validCouponCode.id, true);
+    }
+    let natureRunRegistration;
+    try {
+      natureRunRegistration = await createNatureRunRegistration({
+        ...natureRunRegistrationRaw,
+        // Never trust these values from the client
+        isPaid: false,
+        mollieId: null,
+        // Only sent when used, so registrations without a code don't depend on the Strapi field existing
+        ...(validCouponCode
+          ? { couponCode: validCouponCode.attributes.code }
+          : {}),
+      });
+    } catch (error) {
+      // Release the code again, as no registration was created with it
+      if (validCouponCode) {
+        await setCouponCodeIsUsed(validCouponCode.id, false).catch(
+          (releaseError) =>
+            console.error(
+              `Could not release coupon code with id ${validCouponCode.id}`,
+              releaseError
+            )
+        );
+      }
+      throw error;
+    }
     const { redirectUrl, mollieId } = await createPayment(
       natureRunRegistration
     );
