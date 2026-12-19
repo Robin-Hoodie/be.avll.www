@@ -34,10 +34,7 @@ export async function handler(event: HandlerEvent) {
       event.body
     );
     // Validate before creating the registration, so an invalid code doesn't leave a registration behind
-    const validCouponCode = await getValidCouponCode(
-      couponCode,
-      natureRunRegistrationRaw.natureRun
-    );
+    const validCouponCode = await getValidCouponCode(couponCode);
     // Claim the code before creating the registration, so a free registration never exists while its code is still usable
     if (validCouponCode) {
       await setCouponCodeIsUsed(validCouponCode.id, true);

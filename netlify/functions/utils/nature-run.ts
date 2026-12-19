@@ -132,14 +132,10 @@ export async function sendNatureRunRegistrationEmail(
 }
 
 /**
- * Looks up an unused coupon code (case-insensitive) that is either linked to the given nature run
- * or not linked to any nature run.
+ * Looks up an unused coupon code (case-insensitive). Coupon codes are valid for any nature run.
  * Returns null when no coupon code was entered, throws a 422 when the entered code is not valid.
  */
-export async function getValidCouponCode(
-  couponCode: unknown,
-  natureRunId: number
-) {
+export async function getValidCouponCode(couponCode: unknown) {
   if (typeof couponCode !== "string" || couponCode.trim() === "") {
     return null;
   }
@@ -147,10 +143,6 @@ export async function getValidCouponCode(
     filters: {
       code: { $eqi: couponCode.trim() },
       isUsed: { $eq: false },
-      $or: [
-        { natureRun: { id: { $eq: natureRunId } } },
-        { natureRun: { id: { $null: true } } },
-      ],
     },
   });
   const [validCouponCode] = await axiosInstance.get<
