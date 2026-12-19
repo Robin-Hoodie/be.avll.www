@@ -167,6 +167,13 @@
         <VCol :cols="12">
           <VTextarea v-model="registration.comment" label="Opmerking" />
         </VCol>
+        <VCol :cols="12">
+          <VTextField
+            v-model="registration.couponCode"
+            label="Code voor gratis deelname"
+            :errorMessages="couponCodeErrorMessages"
+          />
+        </VCol>
         <VCol
           v-if="withTShirt"
           :cols="12"
@@ -219,13 +226,6 @@
             color="primary"
             v-model="registration.isMember"
             label="Lid van AV Lyra-Lierse"
-          />
-        </VCol>
-        <VCol :cols="12" :sm="6">
-          <VTextField
-            v-model="registration.couponCode"
-            label="Code voor gratis deelname"
-            :errorMessages="couponCodeErrorMessages"
           />
         </VCol>
         <VDivider />
