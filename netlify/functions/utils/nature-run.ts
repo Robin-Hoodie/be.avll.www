@@ -172,16 +172,17 @@ export function setCouponCodeIsUsed(id: number, isUsed: boolean) {
 }
 
 async function getPrice(natureRunRegistration: NatureRunRegistration) {
-  // The coupon code is only stored on the registration after it has been validated
-  if (natureRunRegistration.attributes.couponCode) {
-    return 0;
-  }
-  const priceReduction = natureRunRegistration.attributes.isMember
-    ? -natureRunRegistration.attributes.natureRun.data.attributes.memberDiscount
-    : 0;
   const priceIncrease = natureRunRegistration.attributes.withTShirt
     ? natureRunRegistration.attributes.natureRun.data.attributes.tShirtPrice ??
       0
+    : 0;
+  // A coupon code makes the registration itself free, but not the T-shirt.
+  // It is only stored on the registration after it has been validated.
+  if (natureRunRegistration.attributes.couponCode) {
+    return priceIncrease;
+  }
+  const priceReduction = natureRunRegistration.attributes.isMember
+    ? -natureRunRegistration.attributes.natureRun.data.attributes.memberDiscount
     : 0;
   return Math.max(
     natureRunRegistration.attributes.distance.data.attributes.basePrice +

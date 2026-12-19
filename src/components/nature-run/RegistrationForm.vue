@@ -230,7 +230,7 @@
         </VCol>
         <VDivider />
         <VCol :cols="12" :sm="3">
-          <strong v-if="hasCouponCode">Gratis met een geldige code</strong>
+          <strong v-if="hasCouponCode">{{ couponCodePriceText }}</strong>
           <strong v-else-if="priceFormatted">{{ priceFormatted }}</strong>
           <strong v-else>Kies een afstand om de prijs te zien</strong>
         </VCol>
@@ -360,6 +360,15 @@ const price = computed(() => {
 
 const priceFormatted = computed(() =>
   typeof price.value === "number" ? formatPrice(price.value) : null
+);
+
+// A coupon code makes the registration free, but the T-shirt still has to be paid
+const couponCodePriceText = computed(() =>
+  registration.value.withTShirt
+    ? `${formatPrice(
+        natureRun.attributes.tShirtPrice ?? 0
+      )} (enkel T-shirt) met een geldige code`
+    : "Gratis met een geldige code"
 );
 
 function formatPrice(price: number) {
