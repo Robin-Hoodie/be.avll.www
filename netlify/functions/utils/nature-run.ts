@@ -160,7 +160,7 @@ export async function getValidCouponCode(
     headers: natureRunAuthHeader,
   });
   if (!validCouponCode) {
-    throw new ParseError(422, "Deze kortingscode is ongeldig of al gebruikt");
+    throw new ParseError(422, "Deze code is ongeldig of al gebruikt");
   }
   return validCouponCode;
 }

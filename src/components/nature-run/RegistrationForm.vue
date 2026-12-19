@@ -224,13 +224,13 @@
         <VCol :cols="12" :sm="6">
           <VTextField
             v-model="registration.couponCode"
-            label="Kortingscode"
+            label="Code voor gratis deelname"
             :errorMessages="couponCodeErrorMessages"
           />
         </VCol>
         <VDivider />
         <VCol :cols="12" :sm="3">
-          <strong v-if="hasCouponCode">Gratis met een geldige kortingscode</strong>
+          <strong v-if="hasCouponCode">Gratis met een geldige code</strong>
           <strong v-else-if="priceFormatted">{{ priceFormatted }}</strong>
           <strong v-else>Kies een afstand om de prijs te zien</strong>
         </VCol>
