@@ -17,9 +17,11 @@ export function parseError(error: unknown) {
       body: error.message,
     };
   }
+  // Never send the error itself: an AxiosError includes the request headers, among which the Strapi API token.
+  // Callers log the full error server-side.
   return {
     statusCode: 500,
-    body: JSON.stringify(error),
+    body: "Internal server error",
   };
 }
 
